@@ -1,22 +1,58 @@
 /**
  * كود Google Apps Script لحفظ الإيميلات في Google Sheets
  * 
- * تم ضبط الكود وفق المعايير المطلوبة:
- * 1. استخدام معرّف Google Sheets (ID فقط).
- * 2. عدم الاعتماد على أي اسم تبويب (مثل Sheet1).
- * 3. اختيار ورقة البيانات الأولى تلقائياً عبر: spreadsheet.getSheets()[0]
- * 4. دعم فحص التكرار وحفظ التاريخ والحالة.
+ * يحافظ على آلية الحفظ الحالية بالكامل، مع دعم اختياري لعرض الإيميلات في لوحة الإدارة.
  */
 
-// 1. معرّف جدول البيانات الصحيح (ID فقط)
 var SPREADSHEET_ID = "1o_x6wBnAyToOyXLzo7YCxQEos7H5MmXWXF9PzpP0C58";
+var ADMIN_TOKEN_HASH = "b9978a47dbfa9236f2daa173a019d29e7190f3a72400d908f0727b4e4b0ee221";
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action === 'getEmails') {
+    return handleGetEmails(e);
+  }
   return handleRequest(e);
 }
 
 function doPost(e) {
   return handleRequest(e);
+}
+
+function handleGetEmails(e) {
+  try {
+    var token = (e && e.parameter && e.parameter.token) ? e.parameter.token.trim() : '';
+    if (!token || token !== ADMIN_TOKEN_HASH) {
+      return createJsonResponse({
+        success: false,
+        status: 'unauthorized',
+        message: 'غير مصرح'
+      });
+    }
+
+    var spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var sheet = spreadsheet.getSheets()[0];
+    var data = sheet.getDataRange().getValues();
+    var emails = [];
+
+    for (var i = 1; i < data.length; i++) {
+      var em = data[i][0] ? data[i][0].toString().trim() : '';
+      var dt = data[i][1] ? data[i][1].toString().trim() : '';
+      if (em && em.indexOf('@') !== -1) {
+        emails.push({ email: em, date: dt });
+      }
+    }
+
+    return createJsonResponse({
+      success: true,
+      emails: emails
+    });
+  } catch (error) {
+    return createJsonResponse({
+      success: false,
+      status: 'error',
+      message: 'خطأ: ' + error.toString()
+    });
+  }
 }
 
 function handleRequest(e) {
@@ -27,7 +63,7 @@ function handleRequest(e) {
     if (e && e.parameter && e.parameter.email) {
       email = e.parameter.email.trim().toLowerCase();
     }
-    
+
     if (!email && e && e.postData && e.postData.contents) {
       var contents = e.postData.contents;
       try {

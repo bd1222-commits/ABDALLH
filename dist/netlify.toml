@@ -1,4 +1,4 @@
-# Netlify configuration for «من الفكرة إلى الربح» Landing Page
+# Netlify configuration for Abdullah Personal Site
 
 [build]
   publish = "landing-page/dist"
@@ -12,13 +12,16 @@
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Prevent aggressive caching of configuration
 [[headers]]
   for = "/config.js"
   [headers.values]
     Cache-Control = "no-cache, no-store, must-revalidate"
 
-# Cache fonts and static media assets
+[[headers]]
+  for = "/supabase-client.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
 [[headers]]
   for = "/assets/*"
   [headers.values]

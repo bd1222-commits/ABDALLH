@@ -1,6 +1,6 @@
 /**
  * build.js
- * سكربت تجهيز وبناء مشروع صفحة الهبوط للنشر على Vercel و Netlify
+ * سكربت تجهيز وبناء موقع Abdullah الشخصي (مع تكامل Supabase) للنشر على Vercel و Netlify
  */
 
 const fs = require('fs');
@@ -16,7 +16,31 @@ const ROOT_PUBLIC_DIR = path.join(ROOT_WORKSPACE_DIR, 'public');
 
 console.log('🚀 بدء تجهيز ملفات النشر لـ Vercel و Netlify...');
 
-// دالة مساعدة لنسخ المجلدات بشكل تكراري متوافق
+function loadEnvFile() {
+    const envPath = path.join(PROJECT_DIR, '.env');
+    if (fs.existsSync(envPath)) {
+        const content = fs.readFileSync(envPath, 'utf8');
+        content.split('\n').forEach(line => {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.startsWith('#')) {
+                const eqIdx = trimmed.indexOf('=');
+                if (eqIdx !== -1) {
+                    const key = trimmed.slice(0, eqIdx).trim();
+                    let val = trimmed.slice(eqIdx + 1).trim();
+                    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                        val = val.slice(1, -1);
+                    }
+                    if (!process.env[key]) {
+                        process.env[key] = val;
+                    }
+                }
+            }
+        });
+    }
+}
+
+loadEnvFile();
+
 function copyDirSync(src, dest) {
     if (!fs.existsSync(src)) return;
     fs.mkdirSync(dest, { recursive: true });
@@ -32,24 +56,71 @@ function copyDirSync(src, dest) {
     }
 }
 
-// دالة لتجهيز أي مجلد إخراج (dist أو public)
+function buildPublicConfigScript() {
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+    const appsScriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL || '';
+    const telegramUrl = process.env.TELEGRAM_CHANNEL_URL || '';
+
+    if (!supabaseUrl || !supabaseKey) {
+        console.warn('⚠ تنبيه: متغيرات SUPABASE_URL أو SUPABASE_PUBLISHABLE_KEY غير موجودة في البيئة الحالية.');
+    }
+
+    return `/**
+ * ملف الإعدادات المولّد وقت البناء (يحتوي على القيم العامة فقط)
+ */
+window.APP_CONFIG = {
+    SUPABASE_URL: ${JSON.stringify(supabaseUrl)},
+    SUPABASE_PUBLISHABLE_KEY: ${JSON.stringify(supabaseKey)},
+    GOOGLE_APPS_SCRIPT_URL: ${JSON.stringify(appsScriptUrl)},
+    TELEGRAM_CHANNEL_URL: ${JSON.stringify(telegramUrl)}
+};
+`;
+}
+
+// نسخ حزمة @supabase/supabase-js UMD إلى مجلد vendor المحلي كنسخة مرجعية مثبّتة
+const sdkNodeModulesPath = path.join(PROJECT_DIR, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
+const localVendorDir = path.join(PROJECT_DIR, 'vendor');
+const localVendorSdk = path.join(localVendorDir, 'supabase.js');
+if (fs.existsSync(sdkNodeModulesPath)) {
+    fs.mkdirSync(localVendorDir, { recursive: true });
+    fs.copyFileSync(sdkNodeModulesPath, localVendorSdk);
+}
+
+const configScriptContent = buildPublicConfigScript();
+
 function prepareOutputDirectory(targetDir, dirName) {
     if (fs.existsSync(targetDir)) {
         fs.rmSync(targetDir, { recursive: true, force: true });
     }
     fs.mkdirSync(targetDir, { recursive: true });
 
-    // نسخ الملفات الأساسية
-    const filesToCopy = ['index.html', 'success.html', 'config.js'];
+    // نسخ الملفات الأساسية للواجهة الأمامية ولوحة الإدارة
+    const filesToCopy = ['index.html', 'success.html', 'admin.html', 'supabase-client.js'];
     filesToCopy.forEach(file => {
         const src = path.join(PROJECT_DIR, file);
         const dest = path.join(targetDir, file);
         if (fs.existsSync(src)) {
             fs.copyFileSync(src, dest);
+        } else {
+            console.warn(`⚠ تحذير: لم يتم العثور على ${file}`);
         }
     });
 
-    // نسخ مجلد assets
+    // كتابة config.js المولّد من متغيرات البيئة (بدون أي مفاتيح سرية)
+    fs.writeFileSync(path.join(targetDir, 'config.js'), configScriptContent, 'utf8');
+
+    // نسخ SDK الرسمي إلى vendor/supabase.js
+    const targetVendorDir = path.join(targetDir, 'vendor');
+    fs.mkdirSync(targetVendorDir, { recursive: true });
+    const sdkSource = fs.existsSync(sdkNodeModulesPath) ? sdkNodeModulesPath : localVendorSdk;
+    if (fs.existsSync(sdkSource)) {
+        fs.copyFileSync(sdkSource, path.join(targetVendorDir, 'supabase.js'));
+    } else {
+        throw new Error('لم يتم العثور على حزمة @supabase/supabase-js. شغّل npm install أولًا.');
+    }
+
+    // نسخ مجلد assets (الخطوط والصور)
     const assetsSrc = path.join(PROJECT_DIR, 'assets');
     const assetsDest = path.join(targetDir, 'assets');
     if (fs.existsSync(assetsSrc)) {
@@ -66,12 +137,16 @@ function prepareOutputDirectory(targetDir, dirName) {
 /config.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/supabase-client.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 `;
     fs.writeFileSync(path.join(targetDir, '_headers'), headersContent, 'utf8');
 
     const redirectsContent = `/success    /success.html    200
+/admin      /admin.html      200
 `;
     fs.writeFileSync(path.join(targetDir, '_redirects'), redirectsContent, 'utf8');
 
@@ -86,6 +161,12 @@ function prepareOutputDirectory(targetDir, dirName) {
                 ]
             },
             {
+                source: "/supabase-client.js",
+                headers: [
+                    { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }
+                ]
+            },
+            {
                 source: "/assets/(.*)",
                 headers: [
                     { key: "Cache-Control", value: "public, max-age=31536000, immutable" }
@@ -95,7 +176,6 @@ function prepareOutputDirectory(targetDir, dirName) {
     };
     fs.writeFileSync(path.join(targetDir, 'vercel.json'), JSON.stringify(vercelConfig, null, 2), 'utf8');
 
-    // ملف netlify.toml
     const netlifyTomlSrc = path.join(PROJECT_DIR, 'netlify.toml');
     if (fs.existsSync(netlifyTomlSrc)) {
         fs.copyFileSync(netlifyTomlSrc, path.join(targetDir, 'netlify.toml'));
@@ -104,21 +184,21 @@ function prepareOutputDirectory(targetDir, dirName) {
     console.log(`✔ تم تجهيز مجلد ${dirName} بنجاح بكافة ملفات النشر.`);
 }
 
-// 1. تجهيز مجلد dist (لمنصة Netlify وأدوات البناء العامة)
+// 1. تجهيز مجلد dist (لمنصة Netlify)
 prepareOutputDirectory(DIST_DIR, 'dist');
 
-// 2. تجهيز مجلد public (لمنصة Vercel التي تبحث افتراضياً عن public)
+// 2. تجهيز مجلد public (لمنصة Vercel)
 prepareOutputDirectory(PUBLIC_DIR, 'public');
 
-// 3. نسخ المخرجات لمسار الجذر لتسهيل الوصول المباشر
+// 3. نسخ المخرجات لمسار الجذر
 try {
+    if (fs.existsSync(ROOT_DIST_DIR)) fs.rmSync(ROOT_DIST_DIR, { recursive: true, force: true });
+    if (fs.existsSync(ROOT_PUBLIC_DIR)) fs.rmSync(ROOT_PUBLIC_DIR, { recursive: true, force: true });
     copyDirSync(DIST_DIR, ROOT_DIST_DIR);
     copyDirSync(PUBLIC_DIR, ROOT_PUBLIC_DIR);
-} catch (e) {
-    // تجاهل إن كان المسار غير متاح
-}
+} catch (e) {}
 
-// 4. إنشاء ملفات ZIP مضغوطة فقط على بيئة Windows (للاستخدام مع Netlify Drop المحلي)
+// 4. إنشاء ملفات ZIP محليًا على Windows لـ Netlify Drop
 if (process.platform === 'win32') {
     const psScriptFile = path.join(PROJECT_DIR, 'make-zip.ps1');
     if (fs.existsSync(psScriptFile)) {
@@ -129,9 +209,7 @@ if (process.platform === 'win32') {
                 stdio: 'ignore'
             });
             console.log('✔ تم تحديث الملفات المضغوطة ZIP محلياً.');
-        } catch (err) {
-            // تجاهل خطأ الضغط في حال تعذره، فالمجلدات هي الأهم
-        }
+        } catch (err) {}
     }
 }
 

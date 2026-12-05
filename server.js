@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const url = require('url');
 
-// دالة قراءة وتفسير ملف .env دون الحاجة لمكتبات خارجية
+// قراءة وتفسير ملف .env دون الحاجة لمكتبات خارجية
 function loadEnv() {
     const envPath = path.join(__dirname, '.env');
     if (fs.existsSync(envPath)) {
@@ -22,9 +22,6 @@ function loadEnv() {
                 }
             }
         });
-        console.log('✔ تم تحميل متغيرات البيئة من .env بنجاح');
-    } else {
-        console.log('⚠ لم يتم العثور على ملف .env، سيتم استخدام القيم الافتراضية');
     }
 }
 
@@ -32,15 +29,15 @@ loadEnv();
 
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 
-// أنواع الملفات المدعومة (MIME Types)
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.js': 'application/javascript; charset=utf-8',
-    '.json': 'application/json',
+    '.json': 'application/json; charset=utf-8',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
     '.ttf': 'font/ttf',
@@ -50,22 +47,39 @@ const MIME_TYPES = {
     '.pdf': 'application/pdf'
 };
 
+const BLOCKED_PATHS = new Set([
+    '/.env',
+    '/.env.example',
+    '/.gitignore',
+    '/google-apps-script.js',
+    '/package.json',
+    '/package-lock.json',
+    '/server.js',
+    '/build.js'
+]);
+
 const server = http.createServer((req, res) => {
     const parsedUrl = url.parse(req.url);
     let pathname = decodeURIComponent(parsedUrl.pathname);
 
-    // توجيه المسار الرئيسي إلى index.html
     if (pathname === '/') {
         pathname = '/index.html';
+    } else if (pathname === '/admin') {
+        pathname = '/admin.html';
+    } else if (pathname === '/success') {
+        pathname = '/success.html';
     }
 
-    // نقطة تزويد الإعدادات الحية للواجهة الأمامية
+    // تزويد الإعدادات العامة فقط للواجهة الأمامية (دون أي مفاتيح سرية)
     if (pathname === '/config.js') {
-        loadEnv(); // إعادة قراءة .env ديناميكياً لضمان تحديث القيم فوراً
+        loadEnv();
+        const supabaseUrl = process.env.SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+        const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
         const configScript = `window.APP_CONFIG = {
+    SUPABASE_URL: ${JSON.stringify(supabaseUrl)},
+    SUPABASE_PUBLISHABLE_KEY: ${JSON.stringify(supabaseKey)},
     GOOGLE_APPS_SCRIPT_URL: ${JSON.stringify(process.env.GOOGLE_APPS_SCRIPT_URL || '')},
-    PDF_DOWNLOAD_URL: ${JSON.stringify(process.env.PDF_DOWNLOAD_URL || '')},
-    INSTAGRAM_URL: "https://www.instagram.com/abdullah.aicreator?jplx=MWZxbGx1a2tydXg0cw=="
+    TELEGRAM_CHANNEL_URL: ${JSON.stringify(process.env.TELEGRAM_CHANNEL_URL || '')}
 };`;
         res.writeHead(200, {
             'Content-Type': 'application/javascript; charset=utf-8',
@@ -75,9 +89,26 @@ const server = http.createServer((req, res) => {
         return res.end(configScript);
     }
 
-    const filePath = path.join(__dirname, pathname);
+    // تقديم مكتبة @supabase/supabase-js المثبتة محليًا
+    if (pathname === '/vendor/supabase.js') {
+        const sdkPath = path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
+        const fallbackSdk = path.join(__dirname, 'vendor', 'supabase.js');
+        const target = fs.existsSync(sdkPath) ? sdkPath : fallbackSdk;
+        if (!fs.existsSync(target)) {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            return res.end('Supabase SDK not found');
+        }
+        res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+        return fs.createReadStream(target).pipe(res);
+    }
 
-    // التأكد من عدم الخروج عن مجلد المشروع (Security check)
+    const normalizedPath = pathname.toLowerCase();
+    if (BLOCKED_PATHS.has(normalizedPath) || normalizedPath.startsWith('/supabase/') || normalizedPath.startsWith('/node_modules/')) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('ممنوع الوصول');
+    }
+
+    const filePath = path.join(__dirname, pathname);
     if (!filePath.startsWith(__dirname)) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('ممنوع الوصول');
@@ -91,10 +122,13 @@ const server = http.createServer((req, res) => {
 
         const ext = path.extname(filePath).toLowerCase();
         const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+        const headers = { 'Content-Type': contentType };
+        if (pathname === '/supabase-client.js') {
+            headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0';
+        }
 
-        res.writeHead(200, { 'Content-Type': contentType });
-        const stream = fs.createReadStream(filePath);
-        stream.pipe(res);
+        res.writeHead(200, headers);
+        fs.createReadStream(filePath).pipe(res);
     });
 });
 
@@ -104,8 +138,8 @@ server.on('error', (err) => {
 
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`\n==================================================`);
-    console.log(`🚀 خادم صفحة الهبوط يعمل الآن بنجاح!`);
-    console.log(`🔗 الرابط المحلي: http://localhost:${PORT}`);
-    console.log(`🔗 أو الرابط المباشر: http://127.0.0.1:${PORT}`);
+    console.log(`🚀 خادم موقع Abdullah يعمل الآن بنجاح!`);
+    console.log(`🔗 الموقع: http://localhost:${PORT}`);
+    console.log(`🔐 لوحة الإدارة: http://localhost:${PORT}/admin.html`);
     console.log(`==================================================\n`);
 });
