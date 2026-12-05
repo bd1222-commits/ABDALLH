@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الإدارة — Abdullah</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+    <style>
+        @font-face {
+            font-family: 'Foda';
+            src: url('assets/fonts/Foda-Free-Font.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Lifta';
+            src: url('assets/fonts/Lifta-Black.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --orange: #FF6500;
+            --orange-hover: #E65A00;
+            --orange-soft: rgba(255, 101, 0, 0.08);
+            --black: #0B0B0B;
+            --white: #FFFFFF;
+            --surface: #F7F7F8;
+            --border: rgba(11, 11, 11, 0.1);
+            --danger: #D32F2F;
+            --success: #2E7D32;
+        }
+        body {
+            font-family: 'Lifta', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--surface);
+            color: var(--black);
+            line-height: 1.7;
+            min-height: 100vh;
+            direction: rtl;
+        }
+        input, textarea, select, button {
+            font-family: inherit;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 24px 60px rgba(11, 11, 11, 0.08);
+            text-align: center;
+        }
+        .login-logo {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--orange);
+            margin: 0 auto 16px;
+            display: block;
+        }
+        .login-title {
+            font-family: 'Foda', 'Lifta', sans-serif;
+            font-size: 1.8rem;
+            color: var(--orange);
+            margin-bottom: 6px;
+        }
+        .login-sub {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 26px;
+        }
+        .form-field {
+            text-align: right;
+            margin-bottom: 16px;
+        }
+        .form-field label {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--black);
+            margin-bottom: 6px;
+        }
+        .input, .textarea, .select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--white);
+            color: var(--black);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input:focus, .textarea:focus, .select:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 3px rgba(255, 101, 0, 0.12);
+        }
+        .textarea {
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.8;
+        }
+        .ltr-input {
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border-radius: 12px;
+            border: none;
+            font-size: 0.92rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: var(--orange);
+            color: var(--white);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--orange-hover);
+            transform: translateY(-1px);
+        }
+        .btn-dark {
+            background: var(--black);
+            color: var(--white);
+        }
+        .btn-dark:hover:not(:disabled) {
+            background: #222;
+        }
+        .btn-outline {
+            background: var(--white);
+            color: var(--black);
+            border: 1.5px solid var(--border);
+        }
+        .btn-outline:hover:not(:disabled) {
+            border-color: var(--black);
+        }
+        .btn-danger {
+            background: #FFF0F0;
+            color: var(--danger);
+            border: 1px solid #FFCDD2;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger);
+            color: var(--white);
+        }
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            border-radius: 9px;
+        }
+        .btn-full {
+            width: 100%;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            margin-top: 12px;
+            display: none;
+        }
+        .alert.show { display: block; }
+        .alert.error { background: #FFF0F0; color: var(--danger); border: 1px solid #FFCDD2; }
+        .alert.success { background: #E8F5E9; color: var(--success); border: 1px solid #C8E6C9; }
+        .alert.info { background: #FFF8E1; color: #8D6E00; border: 1px solid #FFE082; }
+
+        /* ===== ADMIN SHELL ===== */
+        .admin-shell {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        .admin-shell.active {
+            display: flex;
+        }
+        .topbar {
+            background: var(--black);
+            color: var(--white);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .topbar-brand img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--orange);
+            object-fit: cover;
+        }
+        .topbar-title {
+            font-family: 'Foda', 'Lifta', sans-serif;
+            font-size: 1.2rem;
+            color: var(--white);
+        }
+        .topbar-title span {
+            color: var(--orange);
+        }
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-main {
+            max-width: 1140px;
+            width: 100%;
+            margin: 28px auto 60px;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Tabs */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            background: var(--white);
+            padding: 10px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: #555;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .tab-btn:hover {
+            background: var(--orange-soft);
+            color: var(--orange);
+        }
+        .tab-btn.active {
+            background: var(--orange);
+            color: var(--white);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Cards & Lists */
+        .panel-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-head h2 {
+            font-family: 'Foda', 'Lifta', sans-serif;
+            font-size: 1.45rem;
+            color: var(--orange);
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Item rows */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .item-row {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+            min-width: 240px;
+        }
+        .item-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--orange);
+            font-family: 'Foda', sans-serif;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .item-title {
+            font-size: 1.05rem;
+            color: var(--black);
+        }
+        .item-sub {
+            font-size: 0.84rem;
+            color: #666;
+            word-break: break-word;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            margin-right: 6px;
+        }
+        .badge-on { background: #E8F5E9; color: var(--success); }
+        .badge-off { background: #EEEEEE; color: #666; }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Image upload preview */
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .preview-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            object-fit: cover;
+            background: var(--surface);
+            display: none;
+        }
+        .preview-box.has-img {
+            display: block;
+        }
+
+        /* Emails Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--surface);
+            color: var(--black);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: var(--black);
+            color: var(--white);
+            padding: 14px 22px;
+            border-radius: 14px;
+            border-right: 4px solid var(--orange);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Modal for Add/Edit */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 11, 11, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .modal-bg.open {
+            display: flex;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 580px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--white);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+        }
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .modal-head h3 {
+            font-family: 'Foda', 'Lifta', sans-serif;
+            font-size: 1.4rem;
+            color: var(--orange);
+        }
+
+        @media (max-width: 720px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .panel-card {
+                padding: 20px 16px;
+            }
+            .topbar {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN VIEW -->
+    <section class="login-wrap" id="loginView">
+        <div class="login-card">
+            <img src="assets/images/logo.jpg" alt="Abdullah" class="login-logo">
+            <h1 class="login-title" style="margin-bottom: 22px;">لوحة الإدارة</h1>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="form-field">
+                    <label for="adminEmailInput">البريد الإلكتروني للمدير</label>
+                    <input type="email" id="adminEmailInput" name="admin_user_identifier" class="input ltr-input" required autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly');">
+                </div>
+                <div class="form-field">
+                    <label for="adminPasswordInput">كلمة المرور</label>
+                    <input type="password" id="adminPasswordInput" name="admin_secret_pass" class="input ltr-input" required autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="loginBtn">تسجيل الدخول</button>
+                <div class="alert error" id="loginError"></div>
+            </form>
+
+            <div style="margin-top: 20px;">
+                <a href="index.html" class="btn btn-outline btn-sm">العودة إلى الموقع</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <div class="admin-shell" id="adminShell">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="topbar-brand">
+                    <img src="assets/images/logo.jpg" alt="Abdullah" id="topbarAvatar">
+                    <div class="topbar-title">لوحة إدارة <span>Abdullah</span></div>
+                </div>
+                <div class="topbar-actions">
+                    <span id="adminUserEmail" style="font-size:0.82rem; color:rgba(255,255,255,0.65); direction:ltr;"></span>
+                    <a href="index.html" target="_blank" class="btn btn-outline btn-sm">معاينة الموقع</a>
+                    <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">تسجيل الخروج</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="profile">النبذة الشخصية</button>
+                <button type="button" class="tab-btn" data-tab="projects">المشاريع والروابط</button>
+                <button type="button" class="tab-btn" data-tab="socials">حسابات التواصل</button>
+                <button type="button" class="tab-btn" data-tab="gift">الهدية وتيليجرام</button>
+                <button type="button" class="tab-btn" data-tab="emails">الإيميلات المسجلة</button>
+                <button type="button" class="tab-btn" data-tab="security">الحساب والأمان</button>
+            </div>
+
+            <!-- TAB 1: PROFILE -->
+            <section class="tab-panel active" id="tab-profile">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>النبذة الشخصية والهوية</h2>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-field">
+                            <label for="profName">الاسم الظاهر في الموقع</label>
+                            <input type="text" id="profName" class="input" placeholder="Abdullah">
+                        </div>
+                        <div class="form-field">
+                            <label for="profHeadline">العنوان الترحيبي</label>
+                            <input type="text" id="profHeadline" class="input" placeholder="مرحبًا، أنا عبدالله">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="profBio">النبذة الشخصية (بأسلوب قصصي وإنساني)</label>
+                        <textarea id="profBio" class="textarea" rows="5" placeholder="اكتب قصتك ونبذتك هنا..."></textarea>
+                    </div>
+                    <div class="form-field">
+                        <label for="profAvatar">رابط الصورة الشخصية أو الشعار</label>
+                        <input type="text" id="profAvatar" class="input ltr-input" placeholder="assets/images/logo.jpg">
+                        <div class="upload-row">
+                            <input type="file" id="profAvatarFile" accept="image/*" style="display:none;">
+                            <button type="button" class="btn btn-outline btn-sm" id="uploadProfAvatarBtn" onclick="document.getElementById('profAvatarFile').click()">رفع صورة إلى Supabase Storage</button>
+                            <img id="profAvatarPreview" class="preview-box" alt="معاينة الصورة">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="saveProfileBtn">حفظ النبذة الشخصية</button>
+                </div>
+            </section>
+
+            <!-- TAB 2: PROJECTS -->
+            <section class="tab-panel" id="tab-projects">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>المشاريع والروابط</h2>
+                        <button type="button" class="btn btn-primary" id="addProjectBtn">+ إضافة مشروع جديد</button>
+                    </div>
+                    <div class="item-list" id="projectsList"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SOCIALS -->
+            <section class="tab-panel" id="tab-socials">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>حسابات التواصل الاجتماعي</h2>
+                        <button type="button" class="btn btn-primary" id="addSocialBtn">+ إضافة حساب جديد</button>
+                    </div>
+                    <div class="item-list" id="socialsList"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: GIFT & TELEGRAM -->
+            <section class="tab-panel" id="tab-gift">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>قسم الهدية المجانية وقناة تيليجرام</h2>
+                    </div>
+                    <div class="form-field">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="giftEnabledInput" checked>
+                            <span>تفعيل قسم «هدية مجانية لك» في الصفحة الرئيسية</span>
+                        </label>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-field">
+                            <label for="giftTitleInput">عنوان القسم</label>
+                            <input type="text" id="giftTitleInput" class="input" placeholder="هدية مجانية لك">
+                        </div>
+                        <div class="form-field">
+                            <label for="giftBtnTextInput">نص زر التسجيل</label>
+                            <input type="text" id="giftBtnTextInput" class="input" placeholder="احصل على الهدية">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="giftDescInput">وصف القسم</label>
+                        <textarea id="giftDescInput" class="textarea" rows="3"></textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-field">
+                            <label for="giftTelegramUrlInput">رابط قناة تيليجرام (يظهر في صفحة النجاح)</label>
+                            <input type="url" id="giftTelegramUrlInput" class="input ltr-input" placeholder="https://t.me/abdullahaicreator">
+                        </div>
+                        <div class="form-field">
+                            <label for="giftTelegramBtnInput">نص زر تيليجرام في صفحة النجاح</label>
+                            <input type="text" id="giftTelegramBtnInput" class="input" placeholder="الدخول إلى قناة تيليجرام">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="saveGiftBtn">حفظ إعدادات الهدية</button>
+                </div>
+            </section>
+
+            <!-- TAB 5: REGISTERED EMAILS -->
+            <section class="tab-panel" id="tab-emails">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>الإيميلات المسجلة</h2>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" id="refreshEmailsBtn">تحديث القائمة</button>
+                            <button type="button" class="btn btn-dark btn-sm" id="exportEmailsCsvBtn">تصدير CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <input type="text" id="emailSearchInput" class="input" placeholder="ابحث عن بريد إلكتروني...">
+                    </div>
+
+                    <div id="emailsStatusBanner" class="alert info show" style="margin-bottom: 16px;">جارٍ تحميل الإيميلات...</div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>المصدر</th>
+                                    <th>تاريخ الاشتراك</th>
+                                    <th>إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emailsTableBody">
+                                <tr><td colspan="5" style="text-align:center; color:#666;">جارٍ التحميل...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: ACCOUNT SECURITY -->
+            <section class="tab-panel" id="tab-security">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h2>أمان حساب المدير (Supabase Auth)</h2>
+                    </div>
+                    <p style="font-size:0.92rem; color:#555; margin-bottom:18px;">
+                        جميع التعديلات تُحفظ مباشرة في قاعدة بيانات <strong>Supabase</strong> وتنعكس فورًا على الموقع دون الحاجة لإعادة النشر، ومحمية بسياسات <strong>Row Level Security (RLS)</strong>.
+                    </p>
+                    <form id="changePasswordForm">
+                        <div class="grid-2">
+                            <div class="form-field">
+                                <label for="newPassInput">كلمة المرور الجديدة (8 أحرف فأكثر)</label>
+                                <input type="password" id="newPassInput" class="input ltr-input" minlength="8" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="confirmPassInput">تأكيد كلمة المرور الجديدة</label>
+                                <input type="password" id="confirmPassInput" class="input ltr-input" minlength="8" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-dark" id="updatePassBtn">تحديث كلمة المرور</button>
+                        <div class="alert" id="passwordChangeAlert"></div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- PROJECT MODAL -->
+    <div class="modal-bg" id="projectModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="projectModalTitle">إضافة مشروع</h3>
+                <button type="button" class="btn btn-outline btn-sm" id="closeProjectModalBtn">إغلاق</button>
+            </div>
+            <form id="projectForm">
+                <input type="hidden" id="projEditId" value="">
+                <div class="form-field">
+                    <label for="projName">اسم المشروع أو المنصة *</label>
+                    <input type="text" id="projName" class="input" required placeholder="مثال: دليلك AI أو متجري الرقمي">
+                </div>
+                <div class="form-field">
+                    <label for="projDesc">وصف قصير</label>
+                    <textarea id="projDesc" class="textarea" rows="3" placeholder="وصف مختصر يوضح فكرة المشروع..."></textarea>
+                </div>
+                <div class="grid-2">
+                    <div class="form-field">
+                        <label for="projUrl">رابط المشروع *</label>
+                        <input type="text" id="projUrl" class="input ltr-input" required placeholder="https://...">
+                    </div>
+                    <div class="form-field">
+                        <label for="projCta">نص الزر</label>
+                        <input type="text" id="projCta" class="input" placeholder="زيارة المشروع">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="projLogo">الشعار (Logo URL أو رفع إلى Storage)</label>
+                    <input type="text" id="projLogo" class="input ltr-input" placeholder="https://... أو اتركه فارغًا">
+                    <div class="upload-row">
+                        <input type="file" id="projLogoFile" accept="image/*" style="display:none;">
+                        <button type="button" class="btn btn-outline btn-sm" id="uploadLogoBtn" onclick="document.getElementById('projLogoFile').click()">رفع الشعار إلى Storage</button>
+                        <img id="projLogoPreview" class="preview-box" alt="معاينة الشعار">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="projImage">صورة المشروع (Image URL أو رفع إلى Storage)</label>
+                    <input type="text" id="projImage" class="input ltr-input" placeholder="https://... أو اتركه فارغًا">
+                    <div class="upload-row">
+                        <input type="file" id="projImageFile" accept="image/*" style="display:none;">
+                        <button type="button" class="btn btn-outline btn-sm" id="uploadImageBtn" onclick="document.getElementById('projImageFile').click()">رفع صورة إلى Storage</button>
+                        <img id="projImagePreview" class="preview-box" alt="معاينة الصورة">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="projVisible" checked>
+                        <span>إظهار المشروع في الصفحة الرئيسية</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="saveProjectSubmitBtn">حفظ المشروع</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SOCIAL MODAL -->
+    <div class="modal-bg" id="socialModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="socialModalTitle">إضافة حساب تواصل</h3>
+                <button type="button" class="btn btn-outline btn-sm" id="closeSocialModalBtn">إغلاق</button>
+            </div>
+            <form id="socialForm">
+                <input type="hidden" id="socEditId" value="">
+                <div class="grid-2">
+                    <div class="form-field">
+                        <label for="socPlatform">المنصة</label>
+                        <select id="socPlatform" class="select">
+                            <option value="instagram">Instagram — إنستغرام</option>
+                            <option value="telegram">Telegram — تيليجرام</option>
+                            <option value="x">X (Twitter) — إكس</option>
+                            <option value="youtube">YouTube — يوتيوب</option>
+                            <option value="tiktok">TikTok — تيك توك</option>
+                            <option value="linkedin">LinkedIn — لينكدإن</option>
+                            <option value="email">Email — بريد إلكتروني</option>
+                            <option value="website">Website — موقع إلكتروني</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="socLabel">الاسم الظاهر *</label>
+                        <input type="text" id="socLabel" class="input" required placeholder="مثال: إنستغرام">
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="socHandle">اسم المستخدم / المعرّف (اختياري)</label>
+                    <input type="text" id="socHandle" class="input ltr-input" placeholder="@username">
+                </div>
+                <div class="form-field">
+                    <label for="socUrl">الرابط المباشر *</label>
+                    <input type="text" id="socUrl" class="input ltr-input" required placeholder="https://... أو mailto:...">
+                </div>
+                <div class="form-field">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="socVisible" checked>
+                        <span>إظهار الحساب في الصفحة الرئيسية</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="saveSocialSubmitBtn">حفظ الحساب</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="vendor/supabase.js?v=2.120.0"></script>
+    <script src="config.js?v=20261205b"></script>
+    <script src="supabase-client.js?v=20261205b"></script>
+    <script>
+        (async function () {
+            const loginView = document.getElementById('loginView');
+            const adminShell = document.getElementById('adminShell');
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const loginError = document.getElementById('loginError');
+
+            let supabaseClient = null;
+            let projectsCache = [];
+            let socialsCache = [];
+            let emailsCache = [];
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                toast.textContent = msg;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+
+            try {
+                supabaseClient = window.AppSupabase.getClient();
+            } catch (err) {
+                loginError.textContent = err.message;
+                loginError.classList.add('show');
+                loginBtn.disabled = true;
+                return;
+            }
+
+            const ATTEMPTS_KEY = 'abdullah_admin_login_guard_v1';
+            const MAX_FAILED_ATTEMPTS = 5;
+            const LOCKOUT_DURATION_MS = 5 * 60 * 1000;
+            let lockoutInterval = null;
+
+            function getGuardState() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || 'null');
+                    if (parsed && typeof parsed === 'object') {
+                        return {
+                            count: Number(parsed.count) || 0,
+                            lockedUntil: Number(parsed.lockedUntil) || 0
+                        };
+                    }
+                } catch (e) {}
+                return { count: 0, lockedUntil: 0 };
+            }
+
+            function saveGuardState(state) {
+                try {
+                    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(state));
+                } catch (e) {}
+            }
+
+            function resetGuardState() {
+                try {
+                    localStorage.removeItem(ATTEMPTS_KEY);
+                } catch (e) {}
+                if (lockoutInterval) {
+                    clearInterval(lockoutInterval);
+                    lockoutInterval = null;
+                }
+                const em = document.getElementById('adminEmailInput');
+                const pw = document.getElementById('adminPasswordInput');
+                if (em) em.disabled = false;
+                if (pw) pw.disabled = false;
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'تسجيل الدخول';
+            }
+
+            function formatCountdown(ms) {
+                const totalSec = Math.max(1, Math.ceil(ms / 1000));
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function applyLockoutUI() {
+                const state = getGuardState();
+                const remaining = state.lockedUntil - Date.now();
+                const em = document.getElementById('adminEmailInput');
+                const pw = document.getElementById('adminPasswordInput');
+
+                if (remaining > 0) {
+                    if (em) em.disabled = true;
+                    if (pw) pw.disabled = true;
+                    loginBtn.disabled = true;
+                    loginBtn.textContent = 'مغلق مؤقتًا';
+                    loginError.textContent = `تم قفل تسجيل الدخول مؤقتًا لمدة 5 دقائق بعد 5 محاولات خاطئة. الوقت المتبقي: ${formatCountdown(remaining)}`;
+                    loginError.classList.add('show');
+
+                    if (!lockoutInterval) {
+                        lockoutInterval = setInterval(() => {
+                            const left = getGuardState().lockedUntil - Date.now();
+                            if (left <= 0) {
+                                resetGuardState();
+                                loginError.classList.remove('show');
+                                loginError.textContent = '';
+                            } else {
+                                loginError.textContent = `تم قفل تسجيل الدخول مؤقتًا لمدة 5 دقائق بعد 5 محاولات خاطئة. الوقت المتبقي: ${formatCountdown(left)}`;
+                            }
+                        }, 1000);
+                    }
+                    return true;
+                } else if (state.lockedUntil > 0) {
+                    resetGuardState();
+                }
+                return false;
+            }
+
+            function recordFailedAttempt() {
+                const state = getGuardState();
+                state.count += 1;
+                if (state.count >= MAX_FAILED_ATTEMPTS) {
+                    state.lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
+                    state.count = 0;
+                    saveGuardState(state);
+                    applyLockoutUI();
+                    return true;
+                }
+                saveGuardState(state);
+                const leftAttempts = MAX_FAILED_ATTEMPTS - state.count;
+                showLogin(`بيانات الدخول غير صحيحة. المحاولات المتبقية قبل القفل المؤقت: ${leftAttempts}`);
+                return false;
+            }
+
+            function clearLoginInputs() {
+                const em = document.getElementById('adminEmailInput');
+                const pw = document.getElementById('adminPasswordInput');
+                if (em) em.value = '';
+                if (pw) pw.value = '';
+            }
+            clearLoginInputs();
+            setTimeout(() => {
+                const em = document.getElementById('adminEmailInput');
+                const pw = document.getElementById('adminPasswordInput');
+                if (em) em.removeAttribute('readonly');
+                if (pw) pw.removeAttribute('readonly');
+                clearLoginInputs();
+            }, 150);
+            applyLockoutUI();
+
+            function showLogin(errorMsg) {
+                adminShell.classList.remove('active');
+                loginView.style.display = 'flex';
+                clearLoginInputs();
+                if (!applyLockoutUI() && errorMsg) {
+                    loginError.textContent = errorMsg;
+                    loginError.classList.add('show');
+                }
+            }
+
+            async function enterAdmin(user) {
+                if (!window.AppSupabase.isAdminUser(user)) {
+                    await supabaseClient.auth.signOut();
+                    showLogin('هذا الحساب غير مصرّح له بصلاحيات الإدارة.');
+                    return;
+                }
+                resetGuardState();
+                loginError.classList.remove('show');
+                loginView.style.display = 'none';
+                adminShell.classList.add('active');
+                document.getElementById('adminUserEmail').textContent = user.email || '';
+                await loadAllDashboardData();
+            }
+
+            // Initial session verification
+            const { data: sessionData } = await supabaseClient.auth.getSession();
+            if (sessionData && sessionData.session && sessionData.session.user) {
+                const { data: userCheck } = await supabaseClient.auth.getUser();
+                if (userCheck && userCheck.user) {
+                    await enterAdmin(userCheck.user);
+                } else {
+                    showLogin();
+                }
+            }
+
+            // Auth state watcher
+            supabaseClient.auth.onAuthStateChange((event) => {
+                if (event === 'SIGNED_OUT') {
+                    showLogin();
+                }
+            });
+
+            // Login submit
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (applyLockoutUI()) return;
+                loginError.classList.remove('show');
+                const email = document.getElementById('adminEmailInput').value.trim();
+                const password = document.getElementById('adminPasswordInput').value;
+
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'جارٍ التحقق...';
+
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) {
+                        throw error;
+                    }
+                    await enterAdmin(data.user);
+                } catch (err) {
+                    recordFailedAttempt();
+                } finally {
+                    if (!applyLockoutUI()) {
+                        loginBtn.disabled = false;
+                        loginBtn.textContent = 'تسجيل الدخول';
+                    }
+                }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await supabaseClient.auth.signOut();
+                document.getElementById('adminPasswordInput').value = '';
+                showLogin();
+            });
+
+            // Tabs switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
+
+            // ===== Upload Image to Supabase Storage =====
+            async function uploadToStorage(file, folder) {
+                const extMatch = file.name.match(/\.([a-zA-Z0-9]+)$/);
+                const ext = extMatch ? extMatch[1].toLowerCase() : 'png';
+                const safeExt = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'].includes(ext) ? ext : 'png';
+                const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+
+                const { error: uploadError } = await supabaseClient.storage
+                    .from(window.AppSupabase.STORAGE_BUCKET)
+                    .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+                if (uploadError) throw uploadError;
+
+                const { data: urlData } = supabaseClient.storage
+                    .from(window.AppSupabase.STORAGE_BUCKET)
+                    .getPublicUrl(filePath);
+
+                return urlData.publicUrl;
+            }
+
+            function bindStorageUploader(fileInputId, urlInputId, previewId, buttonId, folder) {
+                const fileInput = document.getElementById(fileInputId);
+                const urlInput = document.getElementById(urlInputId);
+                const preview = document.getElementById(previewId);
+                const btn = document.getElementById(buttonId);
+
+                fileInput.addEventListener('change', async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const originalLabel = btn.textContent;
+                    btn.disabled = true;
+                    btn.textContent = 'جارٍ الرفع...';
+
+                    try {
+                        const publicUrl = await uploadToStorage(file, folder);
+                        urlInput.value = publicUrl;
+                        preview.src = publicUrl;
+                        preview.classList.add('has-img');
+                        showToast('تم رفع الصورة إلى Supabase Storage بنجاح');
+                    } catch (err) {
+                        showToast('فشل رفع الصورة: ' + (err.message || 'خطأ غير معروف'));
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = originalLabel;
+                        fileInput.value = '';
+                    }
+                });
+            }
+
+            bindStorageUploader('profAvatarFile', 'profAvatar', 'profAvatarPreview', 'uploadProfAvatarBtn', 'avatars');
+            bindStorageUploader('projLogoFile', 'projLogo', 'projLogoPreview', 'uploadLogoBtn', 'logos');
+            bindStorageUploader('projImageFile', 'projImage', 'projImagePreview', 'uploadImageBtn', 'projects');
+
+            // ===== Load All Data =====
+            async function loadAllDashboardData() {
+                await Promise.all([
+                    loadProfile(),
+                    loadProjects(),
+                    loadSocials(),
+                    loadGiftSettings(),
+                    loadEmails()
+                ]);
+            }
+
+            // ===== 1. Profile =====
+            async function loadProfile() {
+                const { data, error } = await supabaseClient
+                    .from('profile')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+
+                if (error) {
+                    showToast('تعذر تحميل النبذة الشخصية');
+                    return;
+                }
+                if (data) {
+                    document.getElementById('profName').value = data.name || 'Abdullah';
+                    document.getElementById('profHeadline').value = data.headline || '';
+                    document.getElementById('profBio').value = data.bio || '';
+                    document.getElementById('profAvatar').value = data.avatar_url || '';
+                    const avPrev = document.getElementById('profAvatarPreview');
+                    if (data.avatar_url) {
+                        avPrev.src = data.avatar_url;
+                        avPrev.classList.add('has-img');
+                        document.getElementById('topbarAvatar').src = data.avatar_url;
+                    }
+                }
+            }
+
+            document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('saveProfileBtn');
+                btn.disabled = true;
+                try {
+                    const payload = {
+                        id: 1,
+                        name: document.getElementById('profName').value.trim() || 'Abdullah',
+                        headline: document.getElementById('profHeadline').value.trim(),
+                        bio: document.getElementById('profBio').value.trim(),
+                        avatar_url: document.getElementById('profAvatar').value.trim() || 'assets/images/logo.jpg',
+                        updated_at: new Date().toISOString()
+                    };
+                    const { error } = await supabaseClient.from('profile').upsert(payload, { onConflict: 'id' });
+                    if (error) throw error;
+                    document.getElementById('topbarAvatar').src = payload.avatar_url;
+                    showToast('تم حفظ النبذة الشخصية في قاعدة البيانات');
+                } catch (err) {
+                    showToast('تعذر الحفظ: ' + err.message);
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // ===== 2. Projects =====
+            async function loadProjects() {
+                const { data, error } = await supabaseClient
+                    .from('projects')
+                    .select('*')
+                    .order('display_order', { ascending: true })
+                    .order('created_at', { ascending: true });
+
+                if (error) {
+                    showToast('تعذر تحميل المشاريع');
+                    return;
+                }
+                projectsCache = data || [];
+                renderProjectsList();
+            }
+
+            function renderProjectsList() {
+                const container = document.getElementById('projectsList');
+                container.innerHTML = '';
+                if (projectsCache.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#666; padding:24px;">لا توجد مشاريع حاليًا. اضغط "إضافة مشروع جديد" للبدء.</p>';
+                    return;
+                }
+
+                projectsCache.forEach((proj, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'item-row';
+
+                    const info = document.createElement('div');
+                    info.className = 'item-info';
+
+                    if (proj.logo_url || proj.image_url) {
+                        const img = document.createElement('img');
+                        img.className = 'item-thumb';
+                        img.src = proj.logo_url || proj.image_url;
+                        img.alt = proj.name;
+                        info.appendChild(img);
+                    } else {
+                        const thumb = document.createElement('div');
+                        thumb.className = 'item-thumb';
+                        thumb.textContent = (proj.name || '?').charAt(0).toUpperCase();
+                        info.appendChild(thumb);
+                    }
+
+                    const textWrap = document.createElement('div');
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'item-title';
+                    titleEl.textContent = proj.name;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge ' + (proj.is_visible ? 'badge-on' : 'badge-off');
+                    badge.textContent = proj.is_visible ? 'ظاهر' : 'مخفي';
+                    titleEl.appendChild(badge);
+
+                    const subEl = document.createElement('div');
+                    subEl.className = 'item-sub';
+                    subEl.textContent = (proj.description ? proj.description + ' — ' : '') + (proj.url || '');
+
+                    textWrap.append(titleEl, subEl);
+                    info.appendChild(textWrap);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'item-actions';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.className = 'btn btn-outline btn-sm';
+                    upBtn.textContent = '↑';
+                    upBtn.title = 'تقديم للأعلى';
+                    upBtn.disabled = idx === 0;
+                    upBtn.onclick = () => moveProject(idx, -1);
+
+                    const downBtn = document.createElement('button');
+                    downBtn.className = 'btn btn-outline btn-sm';
+                    downBtn.textContent = '↓';
+                    downBtn.title = 'تأخير للأسفل';
+                    downBtn.disabled = idx === projectsCache.length - 1;
+                    downBtn.onclick = () => moveProject(idx, 1);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-outline btn-sm';
+                    editBtn.textContent = 'تعديل';
+                    editBtn.onclick = () => openProjectModal(proj);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.textContent = 'حذف';
+                    delBtn.onclick = async () => {
+                        if (!confirm(`هل أنت متأكد من حذف مشروع "${proj.name}"؟`)) return;
+                        const { error } = await supabaseClient.from('projects').delete().eq('id', proj.id);
+                        if (error) {
+                            showToast('تعذر حذف المشروع: ' + error.message);
+                            return;
+                        }
+                        showToast('تم حذف المشروع');
+                        await loadProjects();
+                    };
+
+                    actions.append(upBtn, downBtn, editBtn, delBtn);
+                    row.append(info, actions);
+                    container.appendChild(row);
+                });
+            }
+
+            async function moveProject(index, delta) {
+                const target = index + delta;
+                if (target < 0 || target >= projectsCache.length) return;
+                const swapped = [...projectsCache];
+                const temp = swapped[index];
+                swapped[index] = swapped[target];
+                swapped[target] = temp;
+
+                await Promise.all(
+                    swapped.map((item, idx) =>
+                        supabaseClient.from('projects').update({ display_order: idx + 1 }).eq('id', item.id)
+                    )
+                );
+                showToast('تم تحديث ترتيب المشاريع');
+                await loadProjects();
+            }
+
+            const projectModal = document.getElementById('projectModal');
+            const projectForm = document.getElementById('projectForm');
+
+            function openProjectModal(proj) {
+                const isEdit = Boolean(proj && proj.id);
+                document.getElementById('projEditId').value = isEdit ? proj.id : '';
+                document.getElementById('projectModalTitle').textContent = isEdit ? 'تعديل المشروع' : 'إضافة مشروع جديد';
+
+                const logoPrev = document.getElementById('projLogoPreview');
+                const imgPrev = document.getElementById('projImagePreview');
+                logoPrev.classList.remove('has-img');
+                imgPrev.classList.remove('has-img');
+
+                if (isEdit) {
+                    document.getElementById('projName').value = proj.name || '';
+                    document.getElementById('projDesc').value = proj.description || '';
+                    document.getElementById('projUrl').value = proj.url || '';
+                    document.getElementById('projCta').value = proj.cta_text || 'زيارة المشروع';
+                    document.getElementById('projLogo').value = proj.logo_url || '';
+                    document.getElementById('projImage').value = proj.image_url || '';
+                    document.getElementById('projVisible').checked = proj.is_visible !== false;
+                    if (proj.logo_url) { logoPrev.src = proj.logo_url; logoPrev.classList.add('has-img'); }
+                    if (proj.image_url) { imgPrev.src = proj.image_url; imgPrev.classList.add('has-img'); }
+                } else {
+                    projectForm.reset();
+                    document.getElementById('projCta').value = 'زيارة المشروع';
+                    document.getElementById('projVisible').checked = true;
+                }
+                projectModal.classList.add('open');
+            }
+
+            document.getElementById('addProjectBtn').addEventListener('click', () => openProjectModal(null));
+            document.getElementById('closeProjectModalBtn').addEventListener('click', () => projectModal.classList.remove('open'));
+
+            projectForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('projEditId').value;
+                const saveBtn = document.getElementById('saveProjectSubmitBtn');
+                saveBtn.disabled = true;
+
+                try {
+                    const payload = {
+                        name: document.getElementById('projName').value.trim(),
+                        description: document.getElementById('projDesc').value.trim(),
+                        url: document.getElementById('projUrl').value.trim(),
+                        cta_text: document.getElementById('projCta').value.trim() || 'زيارة المشروع',
+                        logo_url: document.getElementById('projLogo').value.trim(),
+                        image_url: document.getElementById('projImage').value.trim(),
+                        is_visible: document.getElementById('projVisible').checked,
+                        updated_at: new Date().toISOString()
+                    };
+
+                    if (editId) {
+                        const { error } = await supabaseClient.from('projects').update(payload).eq('id', editId);
+                        if (error) throw error;
+                        showToast('تم تعديل المشروع');
+                    } else {
+                        payload.display_order = projectsCache.length + 1;
+                        const { error } = await supabaseClient.from('projects').insert(payload);
+                        if (error) throw error;
+                        showToast('تمت إضافة المشروع');
+                    }
+                    projectModal.classList.remove('open');
+                    await loadProjects();
+                } catch (err) {
+                    showToast('خطأ في حفظ المشروع: ' + err.message);
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            });
+
+            // ===== 3. Social Links =====
+            async function loadSocials() {
+                const { data, error } = await supabaseClient
+                    .from('social_links')
+                    .select('*')
+                    .order('display_order', { ascending: true })
+                    .order('created_at', { ascending: true });
+
+                if (error) {
+                    showToast('تعذر تحميل روابط التواصل');
+                    return;
+                }
+                socialsCache = data || [];
+                renderSocialsList();
+            }
+
+            async function syncSocialsToProfileSummary() {
+                const summary = socialsCache
+                    .filter(s => s.is_visible)
+                    .map(s => ({ platform: s.platform, label: s.label, url: s.url }));
+                await supabaseClient.from('profile').update({ social_links: summary, updated_at: new Date().toISOString() }).eq('id', 1);
+            }
+
+            function renderSocialsList() {
+                const container = document.getElementById('socialsList');
+                container.innerHTML = '';
+                if (socialsCache.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; color:#666; padding:24px;">لا توجد حسابات حاليًا.</p>';
+                    return;
+                }
+                socialsCache.forEach((soc, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'item-row';
+
+                    const info = document.createElement('div');
+                    info.className = 'item-info';
+
+                    const thumb = document.createElement('div');
+                    thumb.className = 'item-thumb';
+                    thumb.textContent = (soc.label || soc.platform || '?').charAt(0).toUpperCase();
+
+                    const textWrap = document.createElement('div');
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'item-title';
+                    titleEl.textContent = (soc.label || soc.platform) + (soc.handle ? ` (${soc.handle})` : '');
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge ' + (soc.is_visible ? 'badge-on' : 'badge-off');
+                    badge.textContent = soc.is_visible ? 'ظاهر' : 'مخفي';
+                    titleEl.appendChild(badge);
+
+                    const subEl = document.createElement('div');
+                    subEl.className = 'item-sub';
+                    subEl.textContent = soc.url;
+
+                    textWrap.append(titleEl, subEl);
+                    info.append(thumb, textWrap);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'item-actions';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.className = 'btn btn-outline btn-sm';
+                    upBtn.textContent = '↑';
+                    upBtn.disabled = idx === 0;
+                    upBtn.onclick = () => moveSocial(idx, -1);
+
+                    const downBtn = document.createElement('button');
+                    downBtn.className = 'btn btn-outline btn-sm';
+                    downBtn.textContent = '↓';
+                    downBtn.disabled = idx === socialsCache.length - 1;
+                    downBtn.onclick = () => moveSocial(idx, 1);
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-outline btn-sm';
+                    editBtn.textContent = 'تعديل';
+                    editBtn.onclick = () => openSocialModal(soc);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.textContent = 'حذف';
+                    delBtn.onclick = async () => {
+                        if (!confirm(`هل تريد حذف حساب "${soc.label}"؟`)) return;
+                        const { error } = await supabaseClient.from('social_links').delete().eq('id', soc.id);
+                        if (error) {
+                            showToast('تعذر الحذف: ' + error.message);
+                            return;
+                        }
+                        showToast('تم حذف الحساب');
+                        await loadSocials();
+                        await syncSocialsToProfileSummary();
+                    };
+
+                    actions.append(upBtn, downBtn, editBtn, delBtn);
+                    row.append(info, actions);
+                    container.appendChild(row);
+                });
+            }
+
+            async function moveSocial(index, delta) {
+                const target = index + delta;
+                if (target < 0 || target >= socialsCache.length) return;
+                const swapped = [...socialsCache];
+                const temp = swapped[index];
+                swapped[index] = swapped[target];
+                swapped[target] = temp;
+
+                await Promise.all(
+                    swapped.map((item, idx) =>
+                        supabaseClient.from('social_links').update({ display_order: idx + 1 }).eq('id', item.id)
+                    )
+                );
+                showToast('تم تحديث ترتيب الحسابات');
+                await loadSocials();
+                await syncSocialsToProfileSummary();
+            }
+
+            const socialModal = document.getElementById('socialModal');
+            const socialForm = document.getElementById('socialForm');
+
+            function openSocialModal(soc) {
+                const isEdit = Boolean(soc && soc.id);
+                document.getElementById('socEditId').value = isEdit ? soc.id : '';
+                document.getElementById('socialModalTitle').textContent = isEdit ? 'تعديل حساب التواصل' : 'إضافة حساب جديد';
+                if (isEdit) {
+                    document.getElementById('socPlatform').value = soc.platform || 'website';
+                    document.getElementById('socLabel').value = soc.label || '';
+                    document.getElementById('socHandle').value = soc.handle || '';
+                    document.getElementById('socUrl').value = soc.url || '';
+                    document.getElementById('socVisible').checked = soc.is_visible !== false;
+                } else {
+                    socialForm.reset();
+                    document.getElementById('socVisible').checked = true;
+                }
+                socialModal.classList.add('open');
+            }
+
+            document.getElementById('addSocialBtn').addEventListener('click', () => openSocialModal(null));
+            document.getElementById('closeSocialModalBtn').addEventListener('click', () => socialModal.classList.remove('open'));
+
+            socialForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('socEditId').value;
+                const saveBtn = document.getElementById('saveSocialSubmitBtn');
+                saveBtn.disabled = true;
+
+                try {
+                    const platform = document.getElementById('socPlatform').value;
+                    const payload = {
+                        platform: platform,
+                        icon: platform,
+                        label: document.getElementById('socLabel').value.trim(),
+                        handle: document.getElementById('socHandle').value.trim(),
+                        url: document.getElementById('socUrl').value.trim(),
+                        is_visible: document.getElementById('socVisible').checked
+                    };
+                    if (editId) {
+                        const { error } = await supabaseClient.from('social_links').update(payload).eq('id', editId);
+                        if (error) throw error;
+                        showToast('تم تعديل الحساب');
+                    } else {
+                        payload.display_order = socialsCache.length + 1;
+                        const { error } = await supabaseClient.from('social_links').insert(payload);
+                        if (error) throw error;
+                        showToast('تمت إضافة الحساب');
+                    }
+                    socialModal.classList.remove('open');
+                    await loadSocials();
+                    await syncSocialsToProfileSummary();
+                } catch (err) {
+                    showToast('خطأ في حفظ الحساب: ' + err.message);
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            });
+
+            // ===== 4. Gift Settings =====
+            async function loadGiftSettings() {
+                const { data, error } = await supabaseClient
+                    .from('gift_settings')
+                    .select('*')
+                    .eq('id', 1)
+                    .maybeSingle();
+
+                if (error || !data) return;
+                document.getElementById('giftEnabledInput').checked = data.is_enabled !== false;
+                document.getElementById('giftTitleInput').value = data.title || '';
+                document.getElementById('giftDescInput').value = data.description || '';
+                document.getElementById('giftBtnTextInput').value = data.button_text || '';
+                document.getElementById('giftTelegramUrlInput').value = data.telegram_url || '';
+                document.getElementById('giftTelegramBtnInput').value = data.telegram_button_text || '';
+            }
+
+            document.getElementById('saveGiftBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('saveGiftBtn');
+                btn.disabled = true;
+                try {
+                    const payload = {
+                        id: 1,
+                        is_enabled: document.getElementById('giftEnabledInput').checked,
+                        title: document.getElementById('giftTitleInput').value.trim() || 'هدية مجانية لك',
+                        description: document.getElementById('giftDescInput').value.trim(),
+                        button_text: document.getElementById('giftBtnTextInput').value.trim() || 'احصل على الهدية',
+                        telegram_url: document.getElementById('giftTelegramUrlInput').value.trim() || 'https://t.me/abdullahaicreator',
+                        telegram_button_text: document.getElementById('giftTelegramBtnInput').value.trim() || 'الدخول إلى قناة تيليجرام',
+                        updated_at: new Date().toISOString()
+                    };
+                    const { error } = await supabaseClient.from('gift_settings').upsert(payload, { onConflict: 'id' });
+                    if (error) throw error;
+                    showToast('تم حفظ إعدادات الهدية وتيليجرام');
+                } catch (err) {
+                    showToast('تعذر الحفظ: ' + err.message);
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // ===== 5. Email Subscribers =====
+            async function loadEmails() {
+                const banner = document.getElementById('emailsStatusBanner');
+                const { data, error } = await supabaseClient
+                    .from('email_subscribers')
+                    .select('id, email, source, subscribed_at')
+                    .order('subscribed_at', { ascending: false });
+
+                if (error) {
+                    banner.className = 'alert error show';
+                    banner.textContent = 'تعذر جلب الإيميلات: ' + error.message;
+                    return;
+                }
+
+                emailsCache = data || [];
+                banner.className = 'alert success show';
+                banner.textContent = `إجمالي الإيميلات المسجلة في Supabase: ${emailsCache.length}`;
+                renderEmailsTable();
+            }
+
+            function renderEmailsTable() {
+                const tbody = document.getElementById('emailsTableBody');
+                const query = (document.getElementById('emailSearchInput').value || '').trim().toLowerCase();
+                const filtered = emailsCache.filter(item => item.email.toLowerCase().includes(query));
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#666;">لا توجد إيميلات مسجلة مطابقة.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                filtered.forEach((item, idx) => {
+                    const tr = document.createElement('tr');
+                    const td1 = document.createElement('td'); td1.textContent = idx + 1;
+                    const td2 = document.createElement('td'); td2.style.direction = 'ltr'; td2.textContent = item.email;
+                    const td3 = document.createElement('td'); td3.textContent = item.source || 'website_gift';
+                    const td4 = document.createElement('td'); td4.textContent = item.subscribed_at ? new Date(item.subscribed_at).toLocaleString('ar-SA') : '-';
+                    const td5 = document.createElement('td');
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn btn-danger btn-sm';
+                    delBtn.textContent = 'حذف';
+                    delBtn.onclick = async () => {
+                        if (!confirm(`هل تريد حذف البريد "${item.email}"؟`)) return;
+                        const { error } = await supabaseClient.from('email_subscribers').delete().eq('id', item.id);
+                        if (error) {
+                            showToast('تعذر الحذف: ' + error.message);
+                            return;
+                        }
+                        showToast('تم حذف البريد');
+                        await loadEmails();
+                    };
+                    td5.appendChild(delBtn);
+
+                    tr.append(td1, td2, td3, td4, td5);
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('emailSearchInput').addEventListener('input', renderEmailsTable);
+            document.getElementById('refreshEmailsBtn').addEventListener('click', loadEmails);
+            document.getElementById('exportEmailsCsvBtn').addEventListener('click', () => {
+                if (emailsCache.length === 0) {
+                    showToast('لا توجد إيميلات لتصديرها');
+                    return;
+                }
+                const csvRows = ['Email,Source,SubscribedAt'].concat(
+                    emailsCache.map(r => `"${r.email}","${r.source || ''}","${r.subscribed_at || ''}"`)
+                );
+                const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'supabase-subscribers.csv';
+                a.click();
+            });
+
+            // ===== 6. Change Admin Password =====
+            document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const alertEl = document.getElementById('passwordChangeAlert');
+                alertEl.className = 'alert';
+
+                const newPass = document.getElementById('newPassInput').value;
+                const confirmPass = document.getElementById('confirmPassInput').value;
+                if (newPass !== confirmPass) {
+                    alertEl.textContent = 'كلمتا المرور غير متطابقتين.';
+                    alertEl.className = 'alert error show';
+                    return;
+                }
+
+                const btn = document.getElementById('updatePassBtn');
+                btn.disabled = true;
+                try {
+                    const { error } = await supabaseClient.auth.updateUser({ password: newPass });
+                    if (error) throw error;
+                    document.getElementById('changePasswordForm').reset();
+                    alertEl.textContent = 'تم تحديث كلمة المرور بنجاح.';
+                    alertEl.className = 'alert success show';
+                } catch (err) {
+                    alertEl.textContent = 'تعذر تحديث كلمة المرور: ' + err.message;
+                    alertEl.className = 'alert error show';
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

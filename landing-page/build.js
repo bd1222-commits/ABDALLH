@@ -1,6 +1,6 @@
 /**
  * build.js
- * سكربت تجهيز وبناء مشروع صفحة الهبوط للنشر على Netlify
+ * سكربت تجهيز وبناء موقع Abdullah الشخصي (مع تكامل Supabase) للنشر على Vercel و Netlify
  */
 
 const fs = require('fs');
@@ -9,32 +9,40 @@ const { execSync } = require('child_process');
 
 const PROJECT_DIR = __dirname;
 const DIST_DIR = path.join(PROJECT_DIR, 'dist');
+const PUBLIC_DIR = path.join(PROJECT_DIR, 'public');
 const ROOT_WORKSPACE_DIR = path.resolve(PROJECT_DIR, '..');
 const ROOT_DIST_DIR = path.join(ROOT_WORKSPACE_DIR, 'dist');
+const ROOT_PUBLIC_DIR = path.join(ROOT_WORKSPACE_DIR, 'public');
 
-console.log('🚀 بدء تجهيز ملفات النشر لـ Netlify...');
+console.log('🚀 بدء تجهيز ملفات النشر لـ Vercel و Netlify...');
 
-// 1. تنظيف وإعادة إنشاء مجلد dist
-if (fs.existsSync(DIST_DIR)) {
-    fs.rmSync(DIST_DIR, { recursive: true, force: true });
-}
-fs.mkdirSync(DIST_DIR, { recursive: true });
-
-// 2. نسخ الملفات الأساسية
-const filesToCopy = ['index.html', 'success.html', 'config.js'];
-filesToCopy.forEach(file => {
-    const src = path.join(PROJECT_DIR, file);
-    const dest = path.join(DIST_DIR, file);
-    if (fs.existsSync(src)) {
-        fs.copyFileSync(src, dest);
-        console.log(`✔ تم نسخ ${file}`);
-    } else {
-        console.warn(`⚠ تحذير: لم يتم العثور على ${file}`);
+function loadEnvFile() {
+    const envPath = path.join(PROJECT_DIR, '.env');
+    if (fs.existsSync(envPath)) {
+        const content = fs.readFileSync(envPath, 'utf8');
+        content.split('\n').forEach(line => {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.startsWith('#')) {
+                const eqIdx = trimmed.indexOf('=');
+                if (eqIdx !== -1) {
+                    const key = trimmed.slice(0, eqIdx).trim();
+                    let val = trimmed.slice(eqIdx + 1).trim();
+                    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                        val = val.slice(1, -1);
+                    }
+                    if (!process.env[key]) {
+                        process.env[key] = val;
+                    }
+                }
+            }
+        });
     }
-});
+}
 
-// 3. نسخ مجلد assets بالكامل (fonts + images)
+loadEnvFile();
+
 function copyDirSync(src, dest) {
+    if (!fs.existsSync(src)) return;
     fs.mkdirSync(dest, { recursive: true });
     const entries = fs.readdirSync(src, { withFileTypes: true });
     for (let entry of entries) {
@@ -48,15 +56,79 @@ function copyDirSync(src, dest) {
     }
 }
 
-const assetsSrc = path.join(PROJECT_DIR, 'assets');
-const assetsDest = path.join(DIST_DIR, 'assets');
-if (fs.existsSync(assetsSrc)) {
-    copyDirSync(assetsSrc, assetsDest);
-    console.log('✔ تم نسخ مجلد assets بالكامل (الخطوط والصور)');
+function buildPublicConfigScript() {
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+    const appsScriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL || '';
+    const telegramUrl = process.env.TELEGRAM_CHANNEL_URL || '';
+
+    if (!supabaseUrl || !supabaseKey) {
+        console.warn('⚠ تنبيه: متغيرات SUPABASE_URL أو SUPABASE_PUBLISHABLE_KEY غير موجودة في البيئة الحالية.');
+    }
+
+    return `/**
+ * ملف الإعدادات المولّد وقت البناء (يحتوي على القيم العامة فقط)
+ */
+window.APP_CONFIG = {
+    SUPABASE_URL: ${JSON.stringify(supabaseUrl)},
+    SUPABASE_PUBLISHABLE_KEY: ${JSON.stringify(supabaseKey)},
+    GOOGLE_APPS_SCRIPT_URL: ${JSON.stringify(appsScriptUrl)},
+    TELEGRAM_CHANNEL_URL: ${JSON.stringify(telegramUrl)}
+};
+`;
 }
 
-// 4. إنشاء ملف _headers لتحسين الأمان وسرعة الكاش على Netlify
-const headersContent = `/*
+// نسخ حزمة @supabase/supabase-js UMD إلى مجلد vendor المحلي كنسخة مرجعية مثبّتة
+const sdkNodeModulesPath = path.join(PROJECT_DIR, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js');
+const localVendorDir = path.join(PROJECT_DIR, 'vendor');
+const localVendorSdk = path.join(localVendorDir, 'supabase.js');
+if (fs.existsSync(sdkNodeModulesPath)) {
+    fs.mkdirSync(localVendorDir, { recursive: true });
+    fs.copyFileSync(sdkNodeModulesPath, localVendorSdk);
+}
+
+const configScriptContent = buildPublicConfigScript();
+
+function prepareOutputDirectory(targetDir, dirName) {
+    if (fs.existsSync(targetDir)) {
+        fs.rmSync(targetDir, { recursive: true, force: true });
+    }
+    fs.mkdirSync(targetDir, { recursive: true });
+
+    // نسخ الملفات الأساسية للواجهة الأمامية ولوحة الإدارة
+    const filesToCopy = ['index.html', 'success.html', 'admin.html', 'supabase-client.js'];
+    filesToCopy.forEach(file => {
+        const src = path.join(PROJECT_DIR, file);
+        const dest = path.join(targetDir, file);
+        if (fs.existsSync(src)) {
+            fs.copyFileSync(src, dest);
+        } else {
+            console.warn(`⚠ تحذير: لم يتم العثور على ${file}`);
+        }
+    });
+
+    // كتابة config.js المولّد من متغيرات البيئة (بدون أي مفاتيح سرية)
+    fs.writeFileSync(path.join(targetDir, 'config.js'), configScriptContent, 'utf8');
+
+    // نسخ SDK الرسمي إلى vendor/supabase.js
+    const targetVendorDir = path.join(targetDir, 'vendor');
+    fs.mkdirSync(targetVendorDir, { recursive: true });
+    const sdkSource = fs.existsSync(sdkNodeModulesPath) ? sdkNodeModulesPath : localVendorSdk;
+    if (fs.existsSync(sdkSource)) {
+        fs.copyFileSync(sdkSource, path.join(targetVendorDir, 'supabase.js'));
+    } else {
+        throw new Error('لم يتم العثور على حزمة @supabase/supabase-js. شغّل npm install أولًا.');
+    }
+
+    // نسخ مجلد assets (الخطوط والصور)
+    const assetsSrc = path.join(PROJECT_DIR, 'assets');
+    const assetsDest = path.join(targetDir, 'assets');
+    if (fs.existsSync(assetsSrc)) {
+        copyDirSync(assetsSrc, assetsDest);
+    }
+
+    // إعدادات Netlify (_headers و _redirects)
+    const headersContent = `/*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   X-XSS-Protection: 1; mode=block
@@ -65,45 +137,82 @@ const headersContent = `/*
 /config.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/supabase-client.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 `;
-fs.writeFileSync(path.join(DIST_DIR, '_headers'), headersContent, 'utf8');
-console.log('✔ تم إنشاء ملف _headers');
+    fs.writeFileSync(path.join(targetDir, '_headers'), headersContent, 'utf8');
 
-// 5. إنشاء ملف _redirects لدعم الروابط النظيفة
-const redirectsContent = `/success    /success.html    200
+    const redirectsContent = `/success    /success.html    200
+/admin      /admin.html      200
 `;
-fs.writeFileSync(path.join(DIST_DIR, '_redirects'), redirectsContent, 'utf8');
-console.log('✔ تم إنشاء ملف _redirects');
+    fs.writeFileSync(path.join(targetDir, '_redirects'), redirectsContent, 'utf8');
 
-// 6. نسخ إلى مجلد dist في مسار العمل الرئيسي لسهولة الوصول
-try {
-    if (fs.existsSync(ROOT_DIST_DIR)) {
-        fs.rmSync(ROOT_DIST_DIR, { recursive: true, force: true });
+    // ملف vercel.json
+    const vercelConfig = {
+        cleanUrls: true,
+        headers: [
+            {
+                source: "/config.js",
+                headers: [
+                    { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }
+                ]
+            },
+            {
+                source: "/supabase-client.js",
+                headers: [
+                    { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }
+                ]
+            },
+            {
+                source: "/assets/(.*)",
+                headers: [
+                    { key: "Cache-Control", value: "public, max-age=31536000, immutable" }
+                ]
+            }
+        ]
+    };
+    fs.writeFileSync(path.join(targetDir, 'vercel.json'), JSON.stringify(vercelConfig, null, 2), 'utf8');
+
+    const netlifyTomlSrc = path.join(PROJECT_DIR, 'netlify.toml');
+    if (fs.existsSync(netlifyTomlSrc)) {
+        fs.copyFileSync(netlifyTomlSrc, path.join(targetDir, 'netlify.toml'));
     }
-    copyDirSync(DIST_DIR, ROOT_DIST_DIR);
-    console.log(`✔ تم نسخ مجلد dist إلى: ${ROOT_DIST_DIR}`);
-} catch (e) {
-    console.warn('تنبيه أثناء نسخ مجلد dist الرئيسي:', e.message);
+
+    console.log(`✔ تم تجهيز مجلد ${dirName} بنجاح بكافة ملفات النشر.`);
 }
 
-// 7. إنشاء ملف مضغوط ZIP جاهز لـ Netlify Drop بمسارات قياسية (Forward Slashes /)
-const psScriptFile = path.join(PROJECT_DIR, 'make-zip.ps1');
+// 1. تجهيز مجلد dist (لمنصة Netlify)
+prepareOutputDirectory(DIST_DIR, 'dist');
+
+// 2. تجهيز مجلد public (لمنصة Vercel)
+prepareOutputDirectory(PUBLIC_DIR, 'public');
+
+// 3. نسخ المخرجات لمسار الجذر
 try {
-    const cmd = `powershell.exe -ExecutionPolicy Bypass -File "${psScriptFile}"`;
-    execSync(cmd, {
-        shell: 'C:\\Windows\\System32\\cmd.exe',
-        stdio: 'inherit'
-    });
-    console.log('✔ تم إنشاء وتحديث الملفات المضغوطة ZIP بنجاح:');
-    console.log(`   1) ${path.join(PROJECT_DIR, 'dist.zip')}`);
-    console.log(`   2) ${path.join(ROOT_WORKSPACE_DIR, 'dist.zip')}`);
-    console.log(`   3) ${path.join(ROOT_WORKSPACE_DIR, 'landing-page-netlify.zip')}`);
-} catch (err) {
-    console.error('فشل إنشاء الملف المضغوط:', err.message);
+    if (fs.existsSync(ROOT_DIST_DIR)) fs.rmSync(ROOT_DIST_DIR, { recursive: true, force: true });
+    if (fs.existsSync(ROOT_PUBLIC_DIR)) fs.rmSync(ROOT_PUBLIC_DIR, { recursive: true, force: true });
+    copyDirSync(DIST_DIR, ROOT_DIST_DIR);
+    copyDirSync(PUBLIC_DIR, ROOT_PUBLIC_DIR);
+} catch (e) {}
+
+// 4. إنشاء ملفات ZIP محليًا على Windows لـ Netlify Drop
+if (process.platform === 'win32') {
+    const psScriptFile = path.join(PROJECT_DIR, 'make-zip.ps1');
+    if (fs.existsSync(psScriptFile)) {
+        try {
+            const cmd = `powershell.exe -ExecutionPolicy Bypass -File "${psScriptFile}"`;
+            execSync(cmd, {
+                shell: 'C:\\Windows\\System32\\cmd.exe',
+                stdio: 'ignore'
+            });
+            console.log('✔ تم تحديث الملفات المضغوطة ZIP محلياً.');
+        } catch (err) {}
+    }
 }
 
 console.log('\n==================================================');
-console.log('🎉 تم تجهيز مجلد النشر dist والملفات المضغوطة بنجاح!');
+console.log('🎉 اكتمل البناء بنجاح! مجلد public جاهز لـ Vercel ومجلد dist جاهز لـ Netlify.');
 console.log('==================================================\n');
